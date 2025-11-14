@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News Article - News Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <strong>📰 NewsPortal</strong>
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="index.html">Home</a>
+                <a class="nav-link" href="login.html" id="loginLink">Login</a>
+                <a class="nav-link logout-btn" href="#" id="logoutLink" style="display: none;">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <!-- News Article -->
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <article>
+                    <!-- Article Header -->
+                    <header class="mb-4">
+                        <h1 id="newsTitle" class="display-5 fw-bold"></h1>
+                        <div class="d-flex flex-wrap gap-3 mt-3 text-muted">
+                            <span>Category: <strong id="newsCategory"></strong></span>
+                            <span>By: <strong id="newsReporter"></strong></span>
+                            <span>Published: <strong id="newsDate"></strong></span>
+                        </div>
+                    </header>
+
+                    <!-- Article Image -->
+                    <div class="mb-4">
+                        <img id="newsImage" class="img-fluid rounded" style="display: none;">
+                    </div>
+
+                    <!-- Article Content -->
+                    <div class="news-content mb-5">
+                        <p id="newsContent"></p>
+                    </div>
+                </article>
+
+                <!-- Comments Section -->
+                <section class="mt-5">
+                    <h3 class="mb-4">Comments</h3>
+                    
+                    <!-- Comment Form (Only for logged-in users) -->
+                    <div id="commentFormContainer" style="display: none;">
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <h5 class="card-title">Add a Comment</h5>
+                                <form id="commentForm">
+                                    <div class="mb-3">
+                                        <textarea class="form-control" id="commentText" rows="3" placeholder="Share your thoughts..." required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Post Comment</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Login Prompt -->
+                    <div id="loginPrompt" class="card mb-4">
+                        <div class="card-body text-center">
+                            <p>Please <a href="login.html">login</a> to comment on this article.</p>
+                        </div>
+                    </div>
+
+                    <!-- Comments List -->
+                    <div id="commentsContainer">
+                        <!-- Comments will be loaded here -->
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <div class="container">
+            <p>&copy; 2024 NewsPortal. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/common.js"></script>
+    <script src="../js/news.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show/hide comment form based on authentication
+            if (AuthService.isAuthenticated()) {
+                document.getElementById('commentFormContainer').style.display = 'block';
+                document.getElementById('loginPrompt').style.display = 'none';
+                document.getElementById('loginLink').style.display = 'none';
+                document.getElementById('logoutLink').style.display = 'block';
+            } else {
+                document.getElementById('commentFormContainer').style.display = 'none';
+                document.getElementById('loginPrompt').style.display = 'block';
+                document.getElementById('loginLink').style.display = 'block';
+                document.getElementById('logoutLink').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

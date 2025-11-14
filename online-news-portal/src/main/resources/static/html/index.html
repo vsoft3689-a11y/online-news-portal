@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NewsPortal - Stay Informed</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1585829365295-ab7cd400c167?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+        }
+        
+        .news-card {
+            transition: transform 0.3s;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            height: 100%;
+        }
+        
+        .news-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .news-image {
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .category-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+        }
+        
+        .category-btn {
+            margin: 5px;
+        }
+        
+        .section-title {
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #007bff;
+        }
+        
+        footer {
+            margin-top: 50px;
+        }
+        
+        .modal-content {
+            border-radius: 15px;
+        }
+        
+        .article-image-modal {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        
+        .article-content {
+            line-height: 1.8;
+            font-size: 1.1rem;
+        }
+        
+        .filter-active {
+            background-color: #007bff !important;
+            color: white !important;
+            border-color: #007bff !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <strong>📰 NewsPortal</strong>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#news">Latest News</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#categories">Categories</a>
+                    </li>
+                </ul>
+                <div class="navbar-nav">
+                    <a class="nav-link" href="login.html">Login</a>
+                    <a class="nav-link" href="register.html">Register</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container">
+            <h1 class="display-4 mb-4">Welcome to NewsPortal</h1>
+            <p class="lead mb-4">Your trusted source for the latest news and updates from around the world</p>
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <input type="text" class="form-control" placeholder="Search for news..." id="searchInput">
+                        <button class="btn btn-light" onclick="searchNews()">Search</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Latest News Section -->
+    <div class="container my-5" id="news">
+        <h2 class="text-center section-title" id="newsSectionTitle">Latest News</h2>
+        <div id="newsContainer" class="row">
+            <!-- News articles will be dynamically loaded here -->
+        </div>
+    </div>
+
+    <!-- Categories Section -->
+    <div class="container my-5" id="categories">
+        <h2 class="text-center section-title">Browse by Category</h2>
+        <div id="categoriesList" class="text-center">
+            <button class="btn btn-outline-primary category-btn">Politics</button>
+            <button class="btn btn-outline-primary category-btn">Technology</button>
+            <button class="btn btn-outline-primary category-btn">Sports</button>
+            <button class="btn btn-outline-primary category-btn">Entertainment</button>
+            <button class="btn btn-outline-primary category-btn">Business</button>
+            <button class="btn btn-outline-primary category-btn">Health</button>
+            <button class="btn btn-outline-primary category-btn">Education</button>
+            <button class="btn btn-outline-primary category-btn">Science</button>
+        </div>
+    </div>
+
+    <!-- Read More Modal -->
+    <div class="modal fade" id="articleModal" tabindex="-1" aria-labelledby="articleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="articleModalLabel">Article Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <img id="modalArticleImage" src="" alt="Article Image" class="article-image-modal mb-3">
+                    <span id="modalArticleCategory" class="badge mb-2"></span>
+                    <h3 id="modalArticleTitle" class="mb-3"></h3>
+                    <div id="modalArticleContent" class="article-content"></div>
+                    <div class="mt-3">
+                        <small class="text-muted" id="modalArticleDate"></small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <div class="container">
+            <p>&copy; 2024 NewsPortal. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Category-specific images using Unsplash
+        const categoryImages = {
+            'Politics': 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
+            'Technology': 'https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
+            'Sports': 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
+            'Entertainment': 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
+            'Business': 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
+            'Health': 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
+            'Education': 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
+            'Science': 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80'
+        };
+
+        // Badge colors for categories
+        const categoryColors = {
+            'Politics': 'bg-danger',
+            'Technology': 'bg-primary',
+            'Sports': 'bg-success',
+            'Entertainment': 'bg-warning',
+            'Business': 'bg-info',
+            'Health': 'bg-secondary',
+            'Education': 'bg-dark',
+            'Science': 'bg-primary'
+        };
+
+        // Initialize default news articles
+        function initializeNewsArticles() {
+            const existingArticles = JSON.parse(localStorage.getItem('indexArticles') || '[]');
+            
+            // If no articles exist or if we need to update (check by checking if Education/Science articles exist)
+            const hasEducation = existingArticles.some(a => a.category === 'Education');
+            const hasScience = existingArticles.some(a => a.category === 'Science');
+            
+            if (existingArticles.length === 0 || !hasEducation || !hasScience) {
+                const defaultArticles = [
+                    {
+                        id: 1,
+                        title: 'Global Leaders Meet for Climate Summit',
+                        summary: 'World leaders gather to discuss urgent climate action and set new targets for carbon reduction.',
+                        content: `In a historic gathering of world leaders, representatives from over 190 countries convened at the Global Climate Summit to address the pressing challenges of climate change. The summit, held in Geneva, Switzerland, focused on accelerating efforts to limit global warming to 1.5 degrees Celsius above pre-industrial levels.
+
+The conference opened with a powerful address by the UN Secretary-General, emphasizing the urgent need for immediate action. "We are at a critical juncture," he stated. "The window for action is closing rapidly, and we must act now to secure a sustainable future for generations to come."
+
+Key discussions centered around:
+- Carbon emission reduction targets for 2030 and 2050
+- Financial support for developing nations transitioning to green energy
+- Implementation of carbon pricing mechanisms
+- Protection of biodiversity and natural ecosystems
+- Investment in renewable energy infrastructure
+
+Several major economies announced ambitious new commitments, including pledges to achieve net-zero emissions by 2050. The European Union unveiled a comprehensive Green Deal, while the United States announced plans to rejoin the Paris Agreement with enhanced commitments.
+
+Environmental activists and youth representatives were also present, calling for more aggressive action. "We need real change, not just promises," said one young climate activist. "Our future depends on the decisions made here today."
+
+The summit concluded with a joint declaration committing all participating nations to accelerate their climate action plans and increase transparency in reporting progress. A follow-up meeting is scheduled for six months to review implementation progress.`,
+                        category: 'Politics',
+                        imageUrl: categoryImages['Politics'],
+                        publishedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString() // 2 hours ago
+                    },
+                    {
+                        id: 2,
+                        title: 'Breakthrough in Quantum Computing',
+                        summary: 'Scientists achieve new milestone in quantum computing that could revolutionize data processing.',
+                        content: `Researchers at the Quantum Computing Research Institute have achieved a groundbreaking milestone in quantum computing technology. The team successfully demonstrated quantum supremacy by solving a complex problem in 200 seconds that would take the world's most powerful supercomputer 10,000 years to complete.
+
+This breakthrough represents a significant leap forward in computational capabilities. The quantum processor, named "Quantum Horizon," utilizes 72 qubits and demonstrates unprecedented stability and error correction capabilities.
+
+Dr. Sarah Chen, lead researcher on the project, explained the significance: "This achievement opens up possibilities we've only dreamed of. We're talking about solving problems in drug discovery, climate modeling, and financial optimization that were previously impossible."
+
+Key applications include:
+- Accelerated drug discovery and molecular simulation
+- Advanced cryptography and cybersecurity
+- Optimization of complex logistics and supply chains
+- Machine learning and artificial intelligence enhancement
+- Climate change modeling and prediction
+
+The technology has already attracted interest from major tech companies and research institutions worldwide. Several partnerships have been announced to develop practical applications of this quantum computing breakthrough.
+
+However, experts caution that widespread commercial availability is still years away. "We're at the beginning of a new era," said Dr. Chen. "But translating this breakthrough into practical applications will require continued research and development."
+
+The research team plans to publish their findings in a peer-reviewed journal next month and will present their work at the International Quantum Computing Conference.`,
+                        category: 'Technology',
+                        imageUrl: categoryImages['Technology'],
+                        publishedAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString() // 5 hours ago
+                    },
+                    {
+                        id: 3,
+                        title: 'National Team Wins Championship',
+                        summary: 'After an intense final match, the national team brings home the trophy in spectacular fashion.',
+                        content: `In a thrilling finale that kept millions of fans on the edge of their seats, the national team secured a historic victory in the World Championship finals. The match, played at the iconic National Stadium, ended with a dramatic 3-2 victory after extra time.
+
+The game was a rollercoaster of emotions from start to finish. The visiting team took an early lead with two quick goals in the first half, leaving fans worried. However, the national team showed incredible resilience, mounting a comeback in the second half.
+
+Captain Michael Johnson scored the equalizer in the 78th minute, sending the stadium into a frenzy. "We never gave up," Johnson said after the match. "This team has heart, and we knew we could come back."
+
+The match went into extra time, and in the 112th minute, striker Emma Martinez scored the winning goal with a spectacular overhead kick. The stadium erupted as fans celebrated the historic victory.
+
+This championship win marks the first time in 30 years that the national team has claimed the world title. The victory parade is scheduled for tomorrow, with thousands expected to line the streets to celebrate the team's achievement.
+
+The team's coach, David Williams, praised his players' determination: "These players have worked incredibly hard. They deserve this moment. This victory belongs to the entire nation."
+
+Key highlights from the tournament:
+- Undefeated record throughout the competition
+- Record-breaking goal scoring performance
+- Outstanding defensive play in critical moments
+- Team unity and spirit that inspired the nation
+
+The victory has sparked celebrations across the country, with fans gathering in city centers to celebrate the historic achievement.`,
+                        category: 'Sports',
+                        imageUrl: categoryImages['Sports'],
+                        publishedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() // yesterday
+                    },
+                    {
+                        id: 4,
+                        title: 'New Film Breaks Box Office Records',
+                        summary: 'The latest blockbuster film shatters opening weekend records worldwide.',
+                        content: `The highly anticipated action-adventure film "Eclipse of Destiny" has shattered box office records worldwide, earning an unprecedented $350 million in its opening weekend. The film, directed by acclaimed filmmaker James Anderson, has exceeded all expectations and set new benchmarks for the industry.
+
+The movie's success can be attributed to its stunning visual effects, compelling storyline, and star-studded cast. Lead actors Sarah Mitchell and Tom Rodriguez delivered powerful performances that resonated with audiences globally.
+
+"Eclipse of Destiny" tells the story of a group of explorers who discover an ancient civilization hidden beneath the Earth's surface. The film combines elements of science fiction, adventure, and drama to create a captivating cinematic experience.
+
+Industry analysts are calling this the most successful opening weekend in cinema history. "This is unprecedented," said film critic Maria Garcia. "The combination of storytelling, visual effects, and star power has created something truly special."
+
+The film's success extends beyond box office numbers:
+- Highest-grossing opening weekend globally
+- Record-breaking IMAX ticket sales
+- Overwhelmingly positive audience reviews (4.8/5 stars)
+- Strong performance across all demographics
+- International appeal with strong showings in Asia, Europe, and the Americas
+
+The studio has already announced plans for a sequel, with production expected to begin next year. "We're thrilled with the response," said producer Lisa Chen. "This story has resonated with audiences worldwide, and we're excited to continue the journey."
+
+The film's success has also boosted merchandise sales and streaming platform subscriptions, demonstrating the broad impact of this cinematic achievement.`,
+                        category: 'Entertainment',
+                        imageUrl: categoryImages['Entertainment'],
+                        publishedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() // 1 day ago
+                    },
+                    {
+                        id: 5,
+                        title: 'Stock Markets Reach All-Time High',
+                        summary: 'Global markets surge as economic recovery exceeds expectations.',
+                        content: `Global stock markets reached unprecedented heights today as investor confidence surged following stronger-than-expected economic recovery data. Major indices across the world posted significant gains, with the Dow Jones, S&P 500, and NASDAQ all closing at record highs.
+
+The rally was fueled by several positive economic indicators:
+- Unemployment rates dropping to pre-pandemic levels
+- Strong corporate earnings reports across multiple sectors
+- Positive signals from central banks regarding monetary policy
+- Increased consumer spending and business investment
+- Successful vaccine rollout programs worldwide
+
+Financial analysts attribute the market surge to a combination of factors. "We're seeing a perfect storm of positive economic indicators," said chief economist Robert Thompson. "The recovery is happening faster and stronger than anyone anticipated."
+
+Technology stocks led the gains, with major tech companies reporting record quarterly earnings. The healthcare sector also performed strongly, driven by innovation in medical technology and pharmaceutical breakthroughs.
+
+However, some experts caution about potential market volatility. "While the current trends are positive, investors should remain cautious," warned financial advisor Jennifer Lee. "Markets can be unpredictable, and diversification remains key."
+
+The market surge has had positive effects on:
+- Retirement fund values
+- Small business investment opportunities
+- Real estate markets
+- Consumer confidence levels
+- International trade relationships
+
+Central banks worldwide are monitoring the situation closely, balancing the need for economic growth with inflation concerns. The Federal Reserve has indicated it will maintain its current policy stance while carefully watching economic indicators.
+
+Market analysts predict continued growth in the coming months, though they emphasize the importance of sustainable economic policies and continued innovation.`,
+                        category: 'Business',
+                        imageUrl: categoryImages['Business'],
+                        publishedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString() // 2 days ago
+                    },
+                    {
+                        id: 6,
+                        title: 'New Medical Breakthrough in Cancer Treatment',
+                        summary: 'Researchers announce promising results in clinical trials for new cancer therapy.',
+                        content: `A groundbreaking new cancer treatment has shown remarkable success in clinical trials, offering hope to millions of patients worldwide. The innovative therapy, developed by researchers at the National Cancer Research Institute, has demonstrated a 75% success rate in treating previously untreatable forms of cancer.
+
+The treatment, known as "Targeted Immunotherapy Protocol" (TIP), works by harnessing the body's own immune system to identify and destroy cancer cells. Unlike traditional chemotherapy, which affects both healthy and cancerous cells, TIP specifically targets cancer cells while leaving healthy tissue intact.
+
+Dr. Amanda Rodriguez, lead researcher on the project, explained the significance: "This represents a paradigm shift in cancer treatment. We're not just treating the disease; we're empowering the body to heal itself."
+
+The clinical trials involved 500 patients across 20 medical centers worldwide. Results showed:
+- 75% of patients achieved complete remission
+- Minimal side effects compared to traditional treatments
+- Improved quality of life during treatment
+- Reduced treatment duration from months to weeks
+- Successful treatment of multiple cancer types
+
+Patient testimonials highlight the treatment's impact. "I was given months to live," said trial participant John Martinez. "Now, I'm cancer-free and back to living my life. This treatment gave me my future back."
+
+The treatment has shown particular effectiveness against:
+- Aggressive forms of breast cancer
+- Advanced lung cancer
+- Pancreatic cancer
+- Brain tumors
+- Blood cancers
+
+Regulatory approval is expected within the next six months, with the treatment potentially available to patients by next year. The research team is also exploring applications for other diseases, including autoimmune disorders and chronic infections.
+
+"This is just the beginning," said Dr. Rodriguez. "We're continuing to refine the treatment and explore new applications. The future of cancer treatment looks very promising."
+
+The breakthrough has attracted significant investment from pharmaceutical companies and research institutions, ensuring continued development and accessibility of the treatment.`,
+                        category: 'Health',
+                        imageUrl: 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
+                        publishedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString() // 3 days ago
+                    },
+                    {
+                        id: 7,
+                        title: 'Revolutionary Online Learning Platform Launches',
+                        summary: 'New digital education platform transforms how students learn and teachers teach worldwide.',
+                        content: `A revolutionary online learning platform has been launched, promising to transform education for millions of students worldwide. The platform, called "EduConnect Global," combines artificial intelligence, virtual reality, and personalized learning to create an immersive educational experience.
+
+The platform was developed by a team of educators, technologists, and learning specialists who recognized the need for more engaging and effective educational tools. "Traditional education methods are becoming outdated," said Dr. Emily Watson, the platform's chief education officer. "We need to meet students where they are and provide learning experiences that are both engaging and effective."
+
+Key features of the platform include:
+- Personalized learning paths based on individual student needs and learning styles
+- Virtual reality classrooms for immersive learning experiences
+- Real-time collaboration tools for group projects
+- AI-powered tutoring that adapts to each student's pace
+- Comprehensive assessment tools that provide instant feedback
+- Access to courses from top universities and institutions worldwide
+
+The platform has already been piloted in over 50 schools across 15 countries, with remarkable results. Students using the platform showed a 40% improvement in test scores and reported higher levels of engagement and satisfaction.
+
+"Learning has never been this exciting," said Maria Santos, a high school student who participated in the pilot program. "The virtual reality experiences make history come alive, and the AI tutor helps me understand concepts I struggled with before."
+
+Teachers also report positive experiences. "The platform gives me insights into each student's learning progress that I never had before," said James Thompson, a mathematics teacher. "I can identify struggling students early and provide targeted support."
+
+The platform is designed to be accessible to students regardless of their socioeconomic background. A scholarship program ensures that students in underserved communities can access the platform free of charge.
+
+Educational experts are calling this a game-changer for the future of education. "This platform addresses many of the challenges we face in education today," said Professor Robert Chen of the International Education Research Institute. "It makes quality education accessible to everyone, regardless of location or resources."
+
+The platform is now available globally, with plans for expansion into additional languages and regions. The developers are also working on new features, including augmented reality experiences and advanced AI capabilities.
+
+"This is just the beginning of a new era in education," said Dr. Watson. "We're committed to continuously improving the platform and ensuring that every student has access to the best possible education."`,
+                        category: 'Education',
+                        imageUrl: categoryImages['Education'],
+                        publishedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString() // 4 days ago
+                    },
+                    {
+                        id: 8,
+                        title: 'Scientists Discover New Planet in Habitable Zone',
+                        summary: 'Astronomers identify potentially habitable exoplanet with conditions similar to Earth.',
+                        content: `In a groundbreaking discovery that has captured the attention of scientists worldwide, astronomers have identified a new exoplanet located in the habitable zone of its star system. The planet, designated as "Kepler-452f," is approximately 1,400 light-years away and shows remarkable similarities to Earth.
+
+The discovery was made using advanced space telescopes and sophisticated detection methods. Dr. Sarah Mitchell, lead astronomer on the project, explained the significance: "This is one of the most Earth-like planets we've ever discovered. It's located in what we call the 'Goldilocks zone' - not too hot, not too cold, but just right for liquid water to potentially exist."
+
+Key characteristics of the planet include:
+- Similar size to Earth (approximately 1.6 times Earth's radius)
+- Orbital period of 385 days, similar to Earth's year
+- Located in the habitable zone where liquid water could exist
+- Rocky composition similar to Earth
+- Stable orbit around a star similar to our Sun
+
+The discovery was made possible by combining data from multiple space observatories, including the Kepler Space Telescope and the James Webb Space Telescope. Scientists used the transit method, observing tiny dips in the star's brightness as the planet passed in front of it.
+
+"This discovery opens up incredible possibilities," said Dr. Mitchell. "While we can't say for certain that life exists on this planet, the conditions are certainly favorable. It's a prime candidate for future exploration missions."
+
+The research team has already begun planning follow-up observations using more powerful telescopes. These observations will help determine:
+- The planet's atmospheric composition
+- Presence of water vapor or other life-supporting molecules
+- Surface temperature and climate conditions
+- Potential for hosting life
+
+The discovery has sparked excitement in the scientific community and among space enthusiasts worldwide. "This is why we explore space," said Dr. Mitchell. "Every discovery brings us closer to answering the fundamental question: Are we alone in the universe?"
+
+Future missions are being planned to study the planet in greater detail. While a physical mission to the planet is currently impossible due to the vast distance, scientists are developing advanced telescopes that will allow for more detailed observations.
+
+"This discovery represents a major milestone in our search for habitable worlds," said Professor David Chen of the International Space Research Institute. "It gives us hope that Earth-like planets are more common than we previously thought."
+
+The research team plans to continue monitoring the planet and searching for similar worlds in other star systems. The discovery has been published in the prestigious Astrophysical Journal and has been peer-reviewed by leading astronomers worldwide.
+
+"This is just the beginning," said Dr. Mitchell. "With new technologies and telescopes coming online, we're entering a golden age of exoplanet discovery. Who knows what we'll find next?"`,
+                        category: 'Science',
+                        imageUrl: categoryImages['Science'],
+                        publishedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString() // 5 days ago
+                    }
+                ];
+                localStorage.setItem('indexArticles', JSON.stringify(defaultArticles));
+            }
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 60) {
+                return `${diffMins} minutes ago`;
+            } else if (diffHours < 24) {
+                return `${diffHours} hours ago`;
+            } else if (diffDays === 1) {
+                return 'yesterday';
+            } else if (diffDays < 7) {
+                return `${diffDays} days ago`;
+            } else {
+                return date.toLocaleDateString();
+            }
+        }
+
+        // Load and display news articles
+        function loadNews(filterCategory = null) {
+            initializeNewsArticles();
+            const articles = JSON.parse(localStorage.getItem('indexArticles') || '[]');
+            const approvedArticles = JSON.parse(localStorage.getItem('articles') || '[]').filter(a => a.status === 'APPROVED');
+            
+            // Merge default articles with approved articles from localStorage
+            // Use approved articles if they exist, otherwise use default articles
+            let allArticles = [...articles];
+            
+            // Add approved articles from localStorage (these are from reporters)
+            approvedArticles.forEach(approvedArticle => {
+                // Check if article already exists in default articles
+                const exists = allArticles.find(a => a.id === approvedArticle.id);
+                if (!exists) {
+                    // Ensure it has summary if missing
+                    if (!approvedArticle.summary) {
+                        approvedArticle.summary = approvedArticle.content.substring(0, 150) + '...';
+                    }
+                    allArticles.push(approvedArticle);
+                }
+            });
+            
+            const container = document.getElementById('newsContainer');
+            const titleElement = document.getElementById('newsSectionTitle');
+
+            // Filter articles by category if specified
+            let filteredArticles = allArticles;
+            if (filterCategory) {
+                filteredArticles = allArticles.filter(article => 
+                    article.category.toLowerCase() === filterCategory.toLowerCase()
+                );
+                titleElement.textContent = `${filterCategory} News`;
+            } else {
+                titleElement.textContent = 'Latest News';
+            }
+
+            // Sort by date (newest first)
+            filteredArticles.sort((a, b) => {
+                const dateA = new Date(a.publishedAt || a.createdAt || 0);
+                const dateB = new Date(b.publishedAt || b.createdAt || 0);
+                return dateB - dateA;
+            });
+
+            if (filteredArticles.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12 text-center">
+                        <div class="alert alert-info">
+                            <h5>No articles found</h5>
+                            <p class="mb-0">There are no articles in this category yet.</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredArticles.map(article => `
+                <div class="col-md-6 col-lg-4">
+                    <div class="card news-card">
+                        <div class="position-relative">
+                            <img src="${article.imageUrl}" class="card-img-top news-image" alt="${article.title}" onerror="this.src='https://via.placeholder.com/600x400?text=News'">
+                            <span class="badge ${categoryColors[article.category] || 'bg-secondary'} category-badge">${article.category}</span>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">${article.title}</h5>
+                            <p class="card-text">${article.summary || (article.content ? article.content.substring(0, 150) + '...' : '')}</p>
+                            <button class="btn btn-primary btn-sm" onclick="showArticleModal(${article.id})">Read More</button>
+                        </div>
+                        <div class="card-footer">
+                            <small class="text-muted">Published ${formatDate(article.publishedAt || article.createdAt)}</small>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Show article modal with full content
+        function showArticleModal(articleId) {
+            const indexArticles = JSON.parse(localStorage.getItem('indexArticles') || '[]');
+            const approvedArticles = JSON.parse(localStorage.getItem('articles') || '[]').filter(a => a.status === 'APPROVED');
+            const allArticles = [...indexArticles, ...approvedArticles];
+            const article = allArticles.find(a => a.id === articleId);
+
+            if (!article) {
+                alert('Article not found');
+                return;
+            }
+
+            document.getElementById('modalArticleImage').src = article.imageUrl;
+            document.getElementById('modalArticleTitle').textContent = article.title;
+            document.getElementById('modalArticleContent').innerHTML = `<p>${(article.content || '').replace(/\n\n/g, '</p><p>')}</p>`;
+            document.getElementById('modalArticleCategory').textContent = article.category;
+            document.getElementById('modalArticleCategory').className = `badge ${categoryColors[article.category] || 'bg-secondary'} mb-2`;
+            document.getElementById('modalArticleDate').textContent = `Published ${formatDate(article.publishedAt || article.createdAt)}`;
+
+            const modal = new bootstrap.Modal(document.getElementById('articleModal'));
+            modal.show();
+        }
+
+
+        // Search functionality
+        function searchNews() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            if (!query) {
+                loadNews();
+                return;
+            }
+
+            // Get all articles from both sources (same as loadNews)
+            initializeNewsArticles();
+            const articles = JSON.parse(localStorage.getItem('indexArticles') || '[]');
+            const approvedArticles = JSON.parse(localStorage.getItem('articles') || '[]').filter(a => a.status === 'APPROVED');
+            
+            // Merge default articles with approved articles from localStorage
+            let allArticles = [...articles];
+            
+            // Add approved articles from localStorage (these are from reporters)
+            approvedArticles.forEach(approvedArticle => {
+                // Check if article already exists in default articles
+                const exists = allArticles.find(a => a.id === approvedArticle.id);
+                if (!exists) {
+                    // Ensure it has summary if missing
+                    if (!approvedArticle.summary) {
+                        approvedArticle.summary = approvedArticle.content.substring(0, 150) + '...';
+                    }
+                    allArticles.push(approvedArticle);
+                }
+            });
+
+            // Filter articles based on search query
+            const filteredArticles = allArticles.filter(article => 
+                article.title.toLowerCase().includes(query) ||
+                (article.summary && article.summary.toLowerCase().includes(query)) ||
+                article.content.toLowerCase().includes(query) ||
+                article.category.toLowerCase().includes(query)
+            );
+
+            // Sort by date (newest first)
+            filteredArticles.sort((a, b) => {
+                const dateA = new Date(a.publishedAt || a.createdAt || 0);
+                const dateB = new Date(b.publishedAt || b.createdAt || 0);
+                return dateB - dateA;
+            });
+
+            const container = document.getElementById('newsContainer');
+            const titleElement = document.getElementById('newsSectionTitle');
+            titleElement.textContent = `Search Results for "${query}"`;
+
+            if (filteredArticles.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12 text-center">
+                        <div class="alert alert-info">
+                            <h5>No articles found</h5>
+                            <p class="mb-0">Try searching with different keywords.</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredArticles.map(article => `
+                <div class="col-md-6 col-lg-4">
+                    <div class="card news-card">
+                        <div class="position-relative">
+                            <img src="${article.imageUrl}" class="card-img-top news-image" alt="${article.title}" onerror="this.src='https://via.placeholder.com/600x400?text=News'">
+                            <span class="badge ${categoryColors[article.category] || 'bg-secondary'} category-badge">${article.category}</span>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">${article.title}</h5>
+                            <p class="card-text">${article.summary || (article.content ? article.content.substring(0, 150) + '...' : '')}</p>
+                            <button class="btn btn-primary btn-sm" onclick="showArticleModal(${article.id})">Read More</button>
+                        </div>
+                        <div class="card-footer">
+                            <small class="text-muted">Published ${formatDate(article.publishedAt || article.createdAt)}</small>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeNewsArticles();
+            loadNews();
+
+            // Add click event to category buttons
+            document.querySelectorAll('.category-btn').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    const category = this.textContent.trim();
+                    // Update active button
+                    document.querySelectorAll('.category-btn').forEach(btn => {
+                        btn.classList.remove('filter-active');
+                    });
+                    this.classList.add('filter-active');
+                    
+                    // Scroll to news section
+                    document.getElementById('news').scrollIntoView({ behavior: 'smooth' });
+                    
+                    // Load filtered news
+                    loadNews(category);
+                });
+            });
+
+            // Add Enter key support for search
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchNews();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - News Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            padding: 80px 0;
+        }
+        
+        .form-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            transition: transform 0.3s;
+        }
+        
+        .form-container:hover {
+            transform: translateY(-5px);
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .btn-login {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+        
+        .role-selector {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .role-option {
+            padding: 10px 20px;
+            margin: 0 5px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            flex: 1;
+        }
+        
+        .role-option.active {
+            border-color: #667eea;
+            background-color: rgba(102, 126, 234, 0.1);
+        }
+        
+        .role-icon {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        footer {
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <strong>📰 NewsPortal</strong>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                </ul>
+                <div class="navbar-nav">
+                    <a class="nav-link active" href="login.html">Login</a>
+                    <a class="nav-link" href="register.html">Register</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="form-container">
+                    <div class="text-center mb-4">
+                        <div class="logo">📰</div>
+                        <h2 class="fw-bold">Login to NewsPortal</h2>
+                        <p class="text-muted">Access your account</p>
+                    </div>
+                    
+                    <div class="role-selector">
+                        <div class="role-option active" data-role="user">
+                            <div class="role-icon">👤</div>
+                            <div>User</div>
+                        </div>
+                        <div class="role-option" data-role="reporter">
+                            <div class="role-icon">📝</div>
+                            <div>Reporter</div>
+                        </div>
+                        <div class="role-option" data-role="admin">
+                            <div class="role-icon">⚙️</div>
+                            <div>Admin</div>
+                        </div>
+                    </div>
+                    
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" placeholder="Enter your email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" placeholder="Enter your password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2 btn-login">Login</button>
+                    </form>
+                    
+                    <div class="mt-4 text-center">
+                        <p>Don't have an account? <a href="register.html" class="text-decoration-none fw-bold">Register here</a></p>
+                    </div>
+                    
+                    <div id="message" class="mt-3"></div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-4">
+        <div class="container">
+            <p>&copy; 2024 NewsPortal. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize users in localStorage if not exists
+        function initializeUsers() {
+            if (!localStorage.getItem('users')) {
+                const users = [
+                    {
+                        id: 1,
+                        email: 'admin@newsportal.com',
+                        password: 'admin123',
+                        name: 'Admin User',
+                        role: 'admin',
+                        status: 'active',
+                        createdAt: new Date().toISOString()
+                    },
+                    {
+                        id: 2,
+                        email: 'reporter@newsportal.com',
+                        password: 'reporter123',
+                        name: 'John Reporter',
+                        role: 'reporter',
+                        status: 'active',
+                        createdAt: new Date().toISOString()
+                    },
+                    {
+                        id: 3,
+                        email: 'user@newsportal.com',
+                        password: 'user123',
+                        name: 'Regular User',
+                        role: 'user',
+                        status: 'active',
+                        createdAt: new Date().toISOString()
+                    }
+                ];
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+        }
+
+        // Role selection functionality
+        document.querySelectorAll('.role-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.role-option').forEach(opt => {
+                    opt.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+
+        // Handle login form submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const selectedRole = document.querySelector('.role-option.active').getAttribute('data-role');
+            const messageDiv = document.getElementById('message');
+            
+            // Clear previous messages
+            messageDiv.innerHTML = '';
+            
+            // Validate inputs
+            if (!email || !password) {
+                showMessage('Please fill in all fields.', 'danger');
+                return;
+            }
+            
+            // Ensure users are initialized
+            initializeUsers();
+            
+            // Get users from localStorage
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            if (users.length === 0) {
+                showMessage('No users found. Please refresh the page to initialize default users.', 'danger');
+                return;
+            }
+            
+            // Find user with matching email and password first
+            const userByCredentials = users.find(u => 
+                u.email.toLowerCase() === email.toLowerCase() && 
+                u.password === password
+            );
+            
+            if (!userByCredentials) {
+                showMessage('Invalid email or password. Please check your credentials.', 'danger');
+                return;
+            }
+            
+            // Check if role matches
+            if (userByCredentials.role !== selectedRole) {
+                // Auto-select the correct role
+                const correctRoleOption = document.querySelector(`[data-role="${userByCredentials.role}"]`);
+                if (correctRoleOption) {
+                    document.querySelectorAll('.role-option').forEach(opt => {
+                        opt.classList.remove('active');
+                    });
+                    correctRoleOption.classList.add('active');
+                }
+                showMessage(`Role mismatch detected. Your account is registered as "${userByCredentials.role}". Please try logging in again with the correct role selected.`, 'warning');
+                return;
+            }
+            
+            // Store current user in localStorage
+            localStorage.setItem('currentUser', JSON.stringify(userByCredentials));
+            
+            // Show success message
+            showMessage(`Login successful! Redirecting to ${userByCredentials.role} dashboard...`, 'success');
+            
+            // Redirect based on user role
+            setTimeout(() => {
+                if (userByCredentials.role === 'admin') {
+                    window.location.href = 'dashboard-admin.html';
+                } else if (userByCredentials.role === 'reporter') {
+                    window.location.href = 'dashboard-reporter.html';
+                } else {
+                    window.location.href = 'dashboard-user.html';
+                }
+            }, 1500);
+        });
+
+        // Show message function
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            let alertClass = 'alert-info';
+            if (type === 'success') {
+                alertClass = 'alert-success';
+            } else if (type === 'danger') {
+                alertClass = 'alert-danger';
+            } else if (type === 'warning') {
+                alertClass = 'alert-warning';
+            }
+            
+            messageDiv.innerHTML = `
+                <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+        }
+
+        // Auto-detect role based on email input
+        document.getElementById('email').addEventListener('blur', function() {
+            const email = this.value.trim().toLowerCase();
+            if (email) {
+                initializeUsers();
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                const user = users.find(u => u.email.toLowerCase() === email);
+                
+                if (user) {
+                    // Auto-select the correct role
+                    const roleOption = document.querySelector(`[data-role="${user.role}"]`);
+                    if (roleOption) {
+                        document.querySelectorAll('.role-option').forEach(opt => {
+                            opt.classList.remove('active');
+                        });
+                        roleOption.classList.add('active');
+                    }
+                }
+            }
+        });
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeUsers();
+            
+            // Check if user is already logged in
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            if (currentUser) {
+                showMessage(`You are already logged in as ${currentUser.name}. <a href="#" id="logoutLink" class="alert-link">Logout</a> to use a different account.`, 'info');
+                
+                document.getElementById('logoutLink').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    localStorage.removeItem('currentUser');
+                    location.reload();
+                });
+            }
+        });
+    </script>
+</body>
+</html>

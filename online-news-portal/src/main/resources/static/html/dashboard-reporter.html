@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Reporter Dashboard - News Portal</title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link href="../css/style.css" rel="stylesheet">
+	<link href="../css/dashboard.css" rel="stylesheet">
+</head>
+
+<body>
+	<div class="dashboard-container">
+		<!-- Sidebar -->
+		<div class="sidebar">
+			<div class="sidebar-header">
+				<h4>📰 NewsPortal</h4>
+				<small class="text-muted">Reporter Dashboard</small>
+			</div>
+			<nav class="nav flex-column">
+				<a class="nav-link active" href="../html/index.html">
+					🏠 Home
+
+				</a>
+				<nav class="nav flex-column">
+					<a class="nav-link active" href="dashboard-reporter.html">
+						📊 Dashboard
+					</a>
+					<a class="nav-link" href="#myArticles">
+						📝 My Articles
+					</a>
+					<a class="nav-link" href="#submitArticle">
+						➕ Add NewsReport
+					</a>
+					<a class="nav-link logout-btn" href="login.html">
+						🚪 Logout
+					</a>
+				</nav>
+		</div>
+
+		<!-- Main Content -->
+		<div class="main-content">
+			<!-- Navbar -->
+			<nav class="navbar navbar-dashboard">
+				<div class="container-fluid">
+					<div class="user-info">
+						<div class="user-avatar" id="userAvatar">R</div>
+						<div>
+							<div class="fw-bold" id="userName">Loading...</div>
+							<small class="text-muted">REPORTER</small>
+						</div>
+					</div>
+				</div>
+			</nav>
+
+			<!-- Dashboard Header -->
+			<div class="dashboard-header">
+				<h3>Reporter Dashboard</h3>
+				<p class="text-muted">Manage your news articles and view user feedback</p>
+			</div>
+
+			<!-- Quick Stats -->
+			<div class="stats-grid">
+				<div class="stats-card primary">
+					<h4>Total Articles</h4>
+					<h2 id="totalArticles">0</h2>
+					<p>All submissions</p>
+				</div>
+				<div class="stats-card success">
+					<h4>Approved</h4>
+					<h2 id="approvedArticles">0</h2>
+					<p>Published articles</p>
+				</div>
+				<div class="stats-card warning">
+					<h4>Pending</h4>
+					<h2 id="pendingArticles">0</h2>
+					<p>Under review</p>
+				</div>
+				<div class="stats-card danger">
+					<h4>Rejected</h4>
+					<h2 id="rejectedArticles">0</h2>
+					<p>Not approved</p>
+				</div>
+			</div>
+
+			<!-- Quick Actions -->
+			<div class="quick-actions">
+				<div class="quick-action-btn"
+					onclick="document.getElementById('submitArticle').scrollIntoView({behavior: 'smooth'})">
+					<div class="action-icon">📝</div>
+					<div>Add NewsReport</div>
+				</div>
+				<div class="quick-action-btn"
+					onclick="document.getElementById('myArticles').scrollIntoView({behavior: 'smooth'})">
+					<div class="action-icon">📋</div>
+					<div>My Articles</div>
+				</div>
+			</div>
+
+			<!-- Submit Article Section -->
+			<div class="dashboard-card" id="submitArticle">
+				<div class="card-header">
+					Submit New Article
+				</div>
+				<div class="card-body">
+					<form id="submitArticleForm">
+						<div class="row">
+							<div class="col-md-6">
+								<div class="mb-3">
+									<label for="title" class="form-label">Article Title *</label>
+									<input type="text" class="form-control" id="title" required
+										placeholder="Enter article title">
+								</div>
+								<div class="mb-3">
+									<label for="category" class="form-label">Category *</label>
+									<select class="form-select" id="category" required>
+										<option value="">Select Category</option>
+										<option value="Politics">Politics</option>
+										<option value="Technology">Technology</option>
+										<option value="Sports">Sports</option>
+										<option value="Entertainment">Entertainment</option>
+										<option value="Business">Business</option>
+										<option value="Health">Health</option>
+										<option value="Education">Education</option>
+									</select>
+								</div>
+								<div class="mb-3">
+									<label for="imageUrl" class="form-label">Image URL</label>
+									<input type="url" class="form-control" id="imageUrl"
+										placeholder="Leave empty to use category default image">
+									<div class="form-text">Optional: Leave empty to automatically use category-specific image</div>
+									<div id="categoryImagePreview" class="mt-2" style="display: none;">
+										<small class="text-muted">Preview: </small>
+										<img id="previewImage" src="" alt="Preview" style="max-width: 200px; max-height: 100px; border-radius: 5px;">
+									</div>
+								</div>
+							</div>
+							<div class="col-md-6">
+								<div class="mb-3">
+									<label for="content" class="form-label">Article Content *</label>
+									<textarea class="form-control" id="content" rows="10" required
+										placeholder="Write your news article content here..."></textarea>
+								</div>
+							</div>
+						</div>
+						<button type="submit" class="btn btn-primary">Submit for Review</button>
+						<button type="button" class="btn btn-outline-secondary" onclick="clearForm()">Clear
+							Form</button>
+					</form>
+				</div>
+			</div>
+
+			<!-- My Articles Section -->
+			<div class="dashboard-card" id="myArticles">
+				<div class="card-header d-flex justify-content-between align-items-center">
+					<span>My Articles</span>
+					<div>
+						<button class="btn btn-sm btn-outline-primary active"
+							onclick="filterArticles('all')">All</button>
+						<button class="btn btn-sm btn-outline-success"
+							onclick="filterArticles('APPROVED')">Approved</button>
+						<button class="btn btn-sm btn-outline-warning"
+							onclick="filterArticles('PENDING')">Pending</button>
+						<button class="btn btn-sm btn-outline-danger"
+							onclick="filterArticles('REJECTED')">Rejected</button>
+					</div>
+				</div>
+				<div class="card-body">
+					<div id="articlesContainer" class="row">
+						<!-- Articles will be loaded here -->
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Article View Modal -->
+	<div class="modal fade" id="articleModal" tabindex="-1">
+		<div class="modal-dialog modal-lg">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="articleModalTitle">Article Details</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+				</div>
+				<div class="modal-body">
+					<div class="text-center mb-4">
+						<img id="modalArticleImage" src="" class="img-fluid rounded" alt="Article Image"
+							style="max-height: 400px;">
+					</div>
+					<h3 id="modalArticleTitle" class="mb-3"></h3>
+					<div class="d-flex justify-content-between mb-3">
+						<span class="badge bg-primary" id="modalArticleCategory"></span>
+						<span class="badge" id="modalArticleStatus"></span>
+					</div>
+					<p id="modalArticleContent" class="mb-4"></p>
+
+					<hr>
+
+					<!-- Comments Section -->
+					<div class="comments-section">
+						<h5>User Comments</h5>
+						<div id="commentsList" class="mb-3">
+							<!-- Comments will be loaded here -->
+						</div>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-primary" id="editArticleBtn" onclick="editArticleFromModal()"
+						style="display:none;">Edit Article</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Success Modal -->
+	<div class="modal fade" id="successModal" tabindex="-1">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title">Success!</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+				</div>
+				<div class="modal-body">
+					<p id="successMessage">Article submitted successfully!</p>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+	<script>
+		// Check if user is authenticated as reporter
+		function checkAuthentication() {
+			const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+			if (!currentUser || currentUser.role !== 'reporter') {
+				window.location.href = 'login.html';
+				return null;
+			}
+			return currentUser;
+		}
+
+		// Category-specific images (same as index.html)
+		const categoryImages = {
+			'Politics': 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
+			'Technology': 'https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
+			'Sports': 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
+			'Entertainment': 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
+			'Business': 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
+			'Health': 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
+			'Education': 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
+			'Science': 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80'
+		};
+
+		// Initialize localStorage data structure
+		function initializeData() {
+			const currentUser = checkAuthentication();
+			if (!currentUser) return;
+
+			// Set user name and avatar
+			document.getElementById('userName').textContent = currentUser.name;
+			document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+
+			if (!localStorage.getItem('articles')) {
+				localStorage.setItem('articles', JSON.stringify([]));
+			}
+			if (!localStorage.getItem('categories')) {
+				const defaultCategories = [
+					{id: 1, name: 'Politics', description: 'Political news and updates'},
+					{id: 2, name: 'Technology', description: 'Tech news and innovations'},
+					{id: 3, name: 'Sports', description: 'Sports news and events'},
+					{id: 4, name: 'Entertainment', description: 'Entertainment and celebrity news'},
+					{id: 5, name: 'Business', description: 'Business and economic news'},
+					{id: 6, name: 'Health', description: 'Health and wellness news'},
+					{id: 7, name: 'Education', description: 'Education and learning updates'}
+				];
+				localStorage.setItem('categories', JSON.stringify(defaultCategories));
+			}
+			if (!localStorage.getItem('comments')) {
+				localStorage.setItem('comments', JSON.stringify([]));
+			}
+			loadArticles();
+			updateStats();
+		}
+
+		// Submit new article
+		document.getElementById('submitArticleForm').addEventListener('submit', function (e) {
+			e.preventDefault();
+
+			const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+			if (!currentUser) {
+				alert('Please login to submit articles!');
+				return;
+			}
+
+			const title = document.getElementById('title').value;
+			const content = document.getElementById('content').value;
+			const category = document.getElementById('category').value;
+			// Use category-specific image if no custom image URL provided
+			const customImageUrl = document.getElementById('imageUrl').value.trim();
+			const imageUrl = customImageUrl || categoryImages[category] || 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80';
+
+			if (!title || !content || !category) {
+				alert('Please fill in all required fields.');
+				return;
+			}
+
+			const newArticle = {
+				id: Date.now(),
+				title: title,
+				content: content,
+				category: category,
+				imageUrl: imageUrl, // This will use category-specific image if no custom URL
+				status: "PENDING", // All new articles start as pending
+				reporter: currentUser.name,
+				createdAt: new Date().toISOString(),
+				updatedAt: new Date().toISOString()
+			};
+
+			const articles = JSON.parse(localStorage.getItem('articles') || '[]');
+			articles.push(newArticle);
+			localStorage.setItem('articles', JSON.stringify(articles));
+
+			// Clear form
+			clearForm();
+
+			// Reload articles and update stats
+			loadArticles();
+			updateStats();
+
+			// Show success message
+			showSuccess('Article submitted successfully! Waiting for admin approval.');
+		});
+
+		// Clear form
+		function clearForm() {
+			document.getElementById('submitArticleForm').reset();
+		}
+
+		// Load articles from localStorage
+		function loadArticles(filter = 'all') {
+			const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+			if (!currentUser) return;
+
+			const articles = JSON.parse(localStorage.getItem('articles') || '[]');
+			const reporterArticles = articles.filter(article => article.reporter === currentUser.name);
+
+			let filteredArticles = reporterArticles;
+			if (filter !== 'all') {
+				filteredArticles = reporterArticles.filter(article => article.status === filter);
+			}
+
+			const container = document.getElementById('articlesContainer');
+
+			if (filteredArticles.length === 0) {
+				container.innerHTML = `
+                    <div class="col-12 text-center">
+                        <div class="alert alert-info">
+                            No articles found.
+                            ${filter !== 'all' ? '<br><button class="btn btn-sm btn-primary mt-2" onclick="filterArticles(\'all\')">Show All Articles</button>' : ''}
+                        </div>
+                    </div>
+                `;
+				return;
+			}
+
+			container.innerHTML = filteredArticles.map(article => `
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card news-card h-100">
+                        <div class="position-relative">
+                            <img src="${article.imageUrl}" class="card-img-top news-image" alt="${article.title}">
+                            <span class="badge ${getStatusBadgeClass(article.status)} status-badge">${article.status}</span>
+                            <span class="badge bg-info position-absolute top-0 start-0 m-2">${article.category}</span>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">${article.title}</h5>
+                            <p class="card-text flex-grow-1">${truncateText(article.content, 100)}</p>
+                            <div class="mt-auto">
+                                <small class="text-muted">
+                                    ${formatDate(article.createdAt)} • 
+                                    ${article.status === 'APPROVED' ? '✅ Published' :
+					article.status === 'PENDING' ? '⏳ Under Review' :
+						'❌ Rejected'}
+                                </small>
+                                <div class="mt-2 action-buttons">
+                                    <button class="btn btn-info btn-sm" onclick="viewArticle(${article.id})">View</button>
+                                    <span class="badge bg-light text-dark ms-1">
+                                        💬 ${getCommentCount(article.id)}
+                                    </span>
+                                    ${article.status === 'PENDING' ? `
+                                        <button class="btn btn-warning btn-sm" onclick="editArticle(${article.id})">Edit</button>
+                                        <button class="btn btn-danger btn-sm" onclick="deleteArticle(${article.id})">Delete</button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+		}
+
+		// Filter articles by status
+		function filterArticles(status) {
+			loadArticles(status);
+
+			// Update active filter buttons
+			document.querySelectorAll('#myArticles .btn').forEach(btn => {
+				btn.classList.remove('active');
+			});
+			event.target.classList.add('active');
+		}
+
+		// Get status badge class
+		function getStatusBadgeClass(status) {
+			switch (status) {
+				case 'APPROVED': return 'bg-success';
+				case 'PENDING': return 'bg-warning';
+				case 'REJECTED': return 'bg-danger';
+				default: return 'bg-secondary';
+			}
+		}
+
+		// Update statistics
+		function updateStats() {
+			const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+			if (!currentUser) return;
+
+			const articles = JSON.parse(localStorage.getItem('articles') || '[]');
+			const comments = JSON.parse(localStorage.getItem('comments') || '[]');
+
+			const reporterArticles = articles.filter(article => article.reporter === currentUser.name);
+			const articleComments = comments.filter(comment => {
+				const article = articles.find(a => a.id === comment.articleId);
+				return article && article.reporter === currentUser.name;
+			});
+
+			const total = reporterArticles.length;
+			const approved = reporterArticles.filter(article => article.status === 'APPROVED').length;
+			const pending = reporterArticles.filter(article => article.status === 'PENDING').length;
+			const rejected = reporterArticles.filter(article => article.status === 'REJECTED').length;
+
+			document.getElementById('totalArticles').textContent = total;
+			document.getElementById('approvedArticles').textContent = approved;
+			document.getElementById('pendingArticles').textContent = pending;
+			document.getElementById('rejectedArticles').textContent = rejected;
+		}
+
+		// View article in modal
+		let currentArticleId = null;
+
+		function viewArticle(id) {
+			const articles = JSON.parse(localStorage.getItem('articles') || '[]');
+			const article = articles.find(a => a.id === id);
+			const comments = JSON.parse(localStorage.getItem('comments') || '[]');
+			const articleComments = comments.filter(comment => comment.articleId === id);
+
+			if (article) {
+				currentArticleId = id;
+
+				// Set modal content
+				document.getElementById('modalArticleTitle').textContent = article.title;
+				document.getElementById('modalArticleContent').textContent = article.content;
+				document.getElementById('modalArticleCategory').textContent = article.category;
+				document.getElementById('modalArticleStatus').textContent = article.status;
+				document.getElementById('modalArticleStatus').className = `badge ${getStatusBadgeClass(article.status)}`;
+				document.getElementById('modalArticleImage').src = article.imageUrl;
+
+				// Show/hide edit button based on article status
+				const editBtn = document.getElementById('editArticleBtn');
+				if (article.status === 'PENDING') {
+					editBtn.style.display = 'block';
+				} else {
+					editBtn.style.display = 'none';
+				}
+
+				// Load comments with nested replies
+				const commentsList = document.getElementById('commentsList');
+				const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+				
+				// Separate top-level comments and replies
+				const topLevelComments = articleComments.filter(c => !c.parentId);
+				const replies = articleComments.filter(c => c.parentId);
+				
+				if (topLevelComments.length === 0) {
+					commentsList.innerHTML = '<p class="text-muted">No comments yet.</p>';
+				} else {
+					commentsList.innerHTML = topLevelComments.map(comment => {
+						const commentReplies = replies.filter(r => r.parentId === comment.id);
+						const commentText = comment.text || comment.content || 'No comment text';
+						const commentUser = comment.user || comment.author || 'Anonymous User';
+						
+						return `
+                            <div class="card comment-card mb-2" style="border-left: 4px solid #28a745; background-color: #f8f9fa;">
+                                <div class="card-body py-2">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <h6 class="card-title mb-1 text-success">
+                                                ${commentUser}
+                                                ${comment.isAdminReply ? '<span class="badge bg-warning ms-1">Admin</span>' : ''}
+                                            </h6>
+                                            <small class="text-muted">${formatDate(comment.createdAt)}</small>
+                                        </div>
+                                    </div>
+                                    <p class="card-text mb-2">${commentText}</p>
+                                    <button class="btn btn-primary btn-sm" onclick="showReplyForm(${comment.id}, '${commentUser}', ${id})">
+                                        Reply
+                                    </button>
+                                    
+                                    ${commentReplies.length > 0 ? `
+                                        <div class="replies-section mt-3 ms-4" style="border-left: 3px solid #007bff; padding-left: 15px;">
+                                            ${commentReplies.map(reply => {
+                                                const replyText = reply.text || reply.content || 'No reply text';
+                                                const replyUser = reply.user || reply.author || 'Anonymous User';
+                                                return `
+                                                    <div class="card mb-2" style="background-color: #e3f2fd;">
+                                                        <div class="card-body py-2">
+                                                            <div class="d-flex justify-content-between align-items-start">
+                                                                <div>
+                                                                    <strong class="text-primary">
+                                                                        ${replyUser}
+                                                                        ${reply.isAdminReply ? '<span class="badge bg-warning ms-1">Admin</span>' : ''}
+                                                                    </strong>
+                                                                    <small class="text-muted ms-2">${formatDate(reply.createdAt)}</small>
+                                                                </div>
+                                                            </div>
+                                                            <p class="mb-0 mt-1">${replyText}</p>
+                                                            <button class="btn btn-primary btn-sm mt-2" onclick="showReplyForm(${comment.id}, '${replyUser}', ${id})">
+                                                                Reply
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                `;
+                                            }).join('')}
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `;
+					}).join('');
+				}
+
+				// Show modal
+				const modal = new bootstrap.Modal(document.getElementById('articleModal'));
+				modal.show();
+			}
+		}
+
+		// Show reply form for reporters
+		function showReplyForm(parentCommentId, replyToUser, articleId) {
+			const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+			if (!currentUser) {
+				alert('Please login to reply!');
+				return;
+			}
+
+			const replyText = prompt(`Reply to ${replyToUser}:`);
+			if (!replyText || !replyText.trim()) {
+				return;
+			}
+
+			const comments = JSON.parse(localStorage.getItem('comments') || '[]');
+			const parentComment = comments.find(c => c.id === parentCommentId);
+			if (!parentComment) {
+				alert('Parent comment not found!');
+				return;
+			}
+
+			const newReply = {
+				id: Date.now(),
+				articleId: articleId || parentComment.articleId,
+				parentId: parentCommentId,
+				user: currentUser.name,
+				text: replyText.trim(),
+				isAdminReply: false, // Reporter replies are not admin replies
+				isReporterReply: true, // Mark as reporter reply
+				createdAt: new Date().toISOString()
+			};
+
+			comments.push(newReply);
+			localStorage.setItem('comments', JSON.stringify(comments));
+
+			// Reload the article modal
+			if (articleId) {
+				viewArticle(articleId);
+			}
+			alert('Reply posted successfully!');
+		}
+
+		// Get comment count for an article
+		function getCommentCount(articleId) {
+			const comments = JSON.parse(localStorage.getItem('comments') || '[]');
+			return comments.filter(comment => comment.articleId === articleId).length;
+		}
+
+		// Edit article (only pending articles can be edited)
+		function editArticle(id) {
+			const articles = JSON.parse(localStorage.getItem('articles') || '[]');
+			const article = articles.find(a => a.id === id);
+
+			if (article && article.status === 'PENDING') {
+				document.getElementById('title').value = article.title;
+				document.getElementById('content').value = article.content;
+				document.getElementById('category').value = article.category;
+				document.getElementById('imageUrl').value = article.imageUrl;
+
+				// Remove the article being edited
+				const updatedArticles = articles.filter(a => a.id !== id);
+				localStorage.setItem('articles', JSON.stringify(updatedArticles));
+
+				// Scroll to form
+				document.getElementById('submitArticle').scrollIntoView({behavior: 'smooth'});
+
+				showSuccess('Article loaded for editing. Please update and submit again.');
+			} else {
+				alert('Only pending articles can be edited.');
+			}
+		}
+
+		// Edit article from modal
+		function editArticleFromModal() {
+			if (currentArticleId) {
+				// Close modal
+				const modal = bootstrap.Modal.getInstance(document.getElementById('articleModal'));
+				modal.hide();
+
+				// Edit article
+				editArticle(currentArticleId);
+			}
+		}
+
+		// Delete article
+		function deleteArticle(id) {
+			if (confirm('Are you sure you want to delete this article?')) {
+				const articles = JSON.parse(localStorage.getItem('articles') || '[]');
+				const updatedArticles = articles.filter(article => article.id !== id);
+				localStorage.setItem('articles', JSON.stringify(updatedArticles));
+
+				// Also delete associated comments
+				const comments = JSON.parse(localStorage.getItem('comments') || '[]');
+				const updatedComments = comments.filter(comment => comment.articleId !== id);
+				localStorage.setItem('comments', JSON.stringify(updatedComments));
+
+				loadArticles();
+				updateStats();
+				showSuccess('Article deleted successfully!');
+			}
+		}
+
+		// Show success message
+		function showSuccess(message) {
+			document.getElementById('successMessage').textContent = message;
+			const modal = new bootstrap.Modal(document.getElementById('successModal'));
+			modal.show();
+		}
+
+		// Utility functions
+		function truncateText(text, maxLength) {
+			if (text.length <= maxLength) return text;
+			return text.substring(0, maxLength) + '...';
+		}
+
+		function formatDate(dateString) {
+			const date = new Date(dateString);
+			return date.toLocaleDateString('en-US', {
+				year: 'numeric',
+				month: 'short',
+				day: 'numeric',
+				hour: '2-digit',
+				minute: '2-digit'
+			});
+		}
+
+		// Show category image preview when category changes
+		document.addEventListener('DOMContentLoaded', function () {
+			initializeData();
+
+			// Add category change listener for image preview
+			const categorySelect = document.getElementById('category');
+			const imageUrlInput = document.getElementById('imageUrl');
+			const previewDiv = document.getElementById('categoryImagePreview');
+			const previewImage = document.getElementById('previewImage');
+
+			if (categorySelect) {
+				categorySelect.addEventListener('change', function() {
+					const selectedCategory = this.value;
+					if (selectedCategory && !imageUrlInput.value.trim()) {
+						const categoryImage = categoryImages[selectedCategory];
+						if (categoryImage) {
+							previewImage.src = categoryImage;
+							previewDiv.style.display = 'block';
+						}
+					} else {
+						previewDiv.style.display = 'none';
+					}
+				});
+
+				imageUrlInput.addEventListener('input', function() {
+					if (this.value.trim()) {
+						previewDiv.style.display = 'none';
+					} else {
+						const selectedCategory = categorySelect.value;
+						if (selectedCategory && categoryImages[selectedCategory]) {
+							previewImage.src = categoryImages[selectedCategory];
+							previewDiv.style.display = 'block';
+						}
+					}
+				});
+			}
+
+			// Add logout functionality
+			document.querySelector('.logout-btn').addEventListener('click', function (e) {
+				e.preventDefault();
+				if (confirm('Are you sure you want to logout?')) {
+					localStorage.removeItem('currentUser');
+					window.location.href = './login.html';
+				}
+			});
+		});
+	</script>
+</body>
+
+</html>
